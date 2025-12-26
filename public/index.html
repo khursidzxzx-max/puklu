@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Login</h2>
+
+<input id="name" placeholder="Your Name">
+<br><br>
+
+<input type="password" id="password" placeholder="Password">
+<br><br>
+
+<button onclick="login()">Enter</button>
+
+<p id="error"></p>
+
+<script>
+function login() {
+  const username = document.getElementById("name").value;
+  const password = document.getElementById("password").value;
+
+  if (username === "") {
+    error.innerText = "Enter name";
+    return;
+  }
+
+  fetch("/login", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ password })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      localStorage.setItem("username", username); // ✅ SAVE NAME
+      window.location.href = "chat.html";
+    } else {
+      error.innerText = "Wrong password";
+    }
+  });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h3>Private 1-to-1 Chat</h3>
+
+<div id="chat" style="border:1px solid black;height:300px;overflow:auto;"></div>
+
+<input id="msg" placeholder="Type message">
+<button onclick="send()">Send</button>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+const username = localStorage.getItem("username");
+
+if (!username) {
+  alert("Login again");
+  location.href = "/";
+}
+
+socket.emit("join", username);
+
+// blocked user
+socket.on("blocked", () => {
+  alert("Only 1-to-1 chat allowed");
+  socket.disconnect();
+});
+
+// send message
+function send() {
+  if (msg.value.trim() === "") return;
+
+  socket.emit("sendMessage", {
+    name: username,
+    text: msg.value
+  });
+  msg.value = "";
+}
+
+// show chat message
+socket.on("receiveMessage", data => {
+  addMessage(data.name + ": " + data.text);
+});
+
+// show history
+socket.on("history", msgs => {
+  msgs.forEach(m => {
+    addMessage(m.name + ": " + m.text);
+  });
+});
+
+// helper
+function addMessage(text) {
+  const div = document.createElement("div");
+  div.innerText = text;
+  chat.appendChild(div);
+}
+</script>
+
+</body>
+</html>
